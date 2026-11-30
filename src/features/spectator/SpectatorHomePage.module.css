@@ -20,9 +20,7 @@
   line-height: 1.2;
 }
 
-.heroIcon,
-.feedMark,
-.peopleMark {
+.heroIcon {
   display: grid;
   place-items: center;
   flex: none;
@@ -120,14 +118,6 @@
 .quickLink small {
   color: var(--text-2);
   font-size: var(--fs-xs);
-}
-
-.feedMark,
-.peopleMark {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-weight: 800;
 }
 
 .leadersCard {

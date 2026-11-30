@@ -117,15 +117,15 @@ Tarefa do enunciado: *encontrar as publicações de uma equipe durante a terceir
 | Decisão | Onde | Critério |
 | --- | --- | --- |
 | Dois filtros que **se combinam**: equipe e etapa. Cada opção é um botão com o estado marcado (`aria-pressed`), e a tarefa se resolve em dois toques (equipe, depois etapa). | Feed | B&S Condução; N7 Flexibilidade e eficiência; N6 Reconhecimento em vez de memorização |
-| Cada filtro tem um rótulo próprio ("Equipe", "Etapa") e a primeira opção é sempre "Todas as…", que desfaz o filtro. "Limpar filtros" só aparece quando há filtro. | Feed | N3 Controle e liberdade; B&S Controle explícito |
+| Cada filtro tem um rótulo próprio ("Equipe", "Etapa") e a primeira opção é sempre "Todas", que desfaz o filtro. "Limpar filtros" só aparece quando há filtro, logo abaixo dos filtros que ele desfaz. | Feed | N3 Controle e liberdade; B&S Controle explícito |
 | Uma linha de resumo anuncia o resultado a cada mudança ("4 publicações · Torque Lab · etapa 3", ou "Mostrando 8 de 45"), em região de status para leitores de tela. | Feed | N1 Visibilidade do estado; B&S Feedback imediato |
-| **Estado vazio explicado**: "Aurora Speed não tem publicações na etapa 2", com dois caminhos de volta ("Ver todas as etapas de Aurora Speed" e "Limpar filtros"). Nunca uma lista em branco. | Feed | N9 Ajudar a reconhecer e se recuperar de erros; B&S Gestão de erros |
+| **Estado vazio explicado**: "Aurora Speed não tem publicações na etapa 2", com o caminho de volta ("Ver todas as etapas de Aurora Speed") e o "Limpar filtros" dos filtros, um só botão de cada tipo na tela. Nunca uma lista em branco. | Feed | N9 Ajudar a reconhecer e se recuperar de erros; B&S Gestão de erros |
 | A regra de **4 publicações por equipe e etapa** é mostrada ao escolher uma equipe: "2 de 4" por etapa, barras de uso e o texto "limite atingido" (nunca só a cor). O limite vem do domínio e é verificado na validação dos dados. | Feed | N1; N10 Ajuda e documentação; B&S Significado dos códigos |
 | O feed mostra só o que já existe no **momento do campeonato**: após a etapa 3 não há nada sobre a etapa 4, e durante a etapa 4 não há resumos de resultado antes de ela acabar. Os resumos de resultado são gerados dos resultados oficiais. | Feed, dados | N2 Correspondência com o mundo real; honestidade da informação; B&S Homogeneidade e coerência |
 | Cada cartão mostra equipe (nome e cor), etapa (número e nome), tipo em texto com ícone (Resultado, Acontecimento, Pilotos, Bastidores), **data e hora quando existem** (nada é inventado quando faltam), título, texto e pilotos citados. | Feed | N6; B&S Significado dos códigos; Gestalt — Proximidade |
 | **Selo "Demonstração" em cada publicação**, além do aviso no topo e do rótulo "Arte demonstrativa" na ilustração, para o conteúdo não ser confundido com publicações reais mesmo quando um cartão aparece isolado. | Feed | Honestidade da informação; N1 |
 | Lista paginada em lotes de 8 com "Mostrar mais publicações (n)" informando quantas faltam; trocar de filtro volta ao primeiro lote. Mais recentes primeiro. | Feed | B&S Carga de trabalho; N7 |
-| As etapas **quebram de linha** (são poucas) e as equipes rolam de lado com o fim esmaecido, para não gastar a tela do celular; nenhuma opção fica fora do alcance. Alvos de pelo menos 44 px. | Feed | B&S Carga de trabalho; acessibilidade |
+| As etapas ficam em uma linha só, com o número no botão (o nome acessível continua "Etapa 3"), e as equipes rolam de lado até a borda da tela, com uma seta que avisa e leva às opções fora da tela. Veja "Feed enxuto" abaixo. Alvos de pelo menos 44 px. | Feed | B&S Carga de trabalho; acessibilidade |
 
 ## Fase 4 — Relatório de IHC da espectadora (Tarefas 3 e 4 do cronograma)
 
@@ -143,7 +143,26 @@ Origem: o relatório único das Tarefas 1, 2 e 3 (critérios de Bastien e Scapin
 | **M8.** "Volta n/20" saiu de cada linha do placar ao vivo (14 repetições na tela) e ficou só no cabeçalho; as linhas mostram "Terminou" e "Fora da prova" quando for o caso. O replay do piloto não muda. | Ao Vivo | B&S Carga de trabalho (densidade informacional) |
 | Correção encontrada no caminho: o número da etiqueta do carro selecionado na pista ficava escuro sobre escuro no tema claro (ilegível). Agora usa o fundo do cartão sobre a cor da etiqueta. | Pista (Ao Vivo e Replay) | B&S Condução (legibilidade) |
 
-Fora desta rodada (continuam no relatório): M5 (vírgula decimal, que mexe em código compartilhado com as telas do piloto), M9 e M10 (Feed e ícones do Início, Tarefa 5), M12, M13 e M14 (teste em aparelho real sob luz forte). As outras sete regras de CSS das telas do piloto que usam o lima como texto (`HeroCard`, `cards` (duas), `SectionHeader`, `RacesPage`, `ProjectedStandings`, `FinalResultCard`) ficam com o Levi: a troca é só `var(--accent)` por `var(--accent-text)` e, no tema escuro, nada muda.
+Fora desta rodada (continuam no relatório): M5 (vírgula decimal, que mexe em código compartilhado com as telas do piloto), M12, M13 e M14 (teste em aparelho real sob luz forte). M9 e M10 (Feed e ícones do Início) foram feitos na Tarefa 5, na seção "Feed enxuto" abaixo. As outras sete regras de CSS das telas do piloto que usam o lima como texto (`HeroCard`, `cards` (duas), `SectionHeader`, `RacesPage`, `ProjectedStandings`, `FinalResultCard`) ficam com o Levi: a troca é só `var(--accent)` por `var(--accent-text)` e, no tema escuro, nada muda.
+
+## Fase 4 — Feed enxuto (Tarefa 5 do cronograma)
+
+Origem: melhoria M9 do relatório de 18/11/2026 ("textos desnecessários" e "affordance visual" do feed) e M10 (ícones do Início). Efeito medido a 400 px: a primeira publicação passou de 514 px para 375 px do topo, e o título e o texto dela agora cabem na primeira tela (a área útil é 736 px).
+
+| Decisão | Onde | Critério |
+| --- | --- | --- |
+| O subtítulo ("Encontre as publicações de uma equipe e de uma etapa.") saiu: o título e os rótulos dos filtros já dizem isso. | Feed | B&S Carga de trabalho (brevidade); N8 Design minimalista |
+| O aviso de demonstração virou uma frase só, sem a regra de 4 publicações. O aviso continua sempre à vista, mas ocupa duas linhas em vez de cinco. | Feed | B&S Carga de trabalho; honestidade da informação |
+| A regra "Cada equipe pode publicar até 4 vezes por etapa" foi para o quadro de limite, que aparece ao escolher uma equipe: a regra fica junto dos números que ela explica. | Feed | Gestalt proximidade; N10 Ajuda e documentação |
+| O título visível "Publicações" saiu (continua para leitores de tela): a linha de resumo ("Mostrando 8 de 45 publicações") já diz o que há abaixo. | Feed | N8; B&S Carga de trabalho |
+| Um único "Limpar filtros", logo abaixo dos filtros e antes do resumo, com ícone de fechar e contorno. Antes havia dois, um longe dos filtros e outro no cartão de lista vazia. | Feed | Gestalt proximidade; B&S Controle explícito; N3 |
+| O botão escolhido leva um sinal de "ok" além da cor (o estado não depende só dela). "Todas" e o número da etapa substituem "Todas as equipes", "Todas as etapas" e "Etapa N": o nome acessível continua completo. | Feed | B&S Significado dos códigos; Condução (feedback); N1 |
+| A lista de equipes rola de lado até a borda da tela (o último botão aparece cortado) e uma seta sobre a borda direita avisa que há mais e rola ao toque. Some ao chegar ao fim e respeita o movimento reduzido. | Feed | Gestalt continuidade e fechamento; N1; N6 |
+| O cartão diz "Etapa 3" (e "· GP Cajueiro" só quando não há filtro de etapa): com a etapa escolhida, o nome do GP já está nos filtros e no resumo. A etapa continua em toda publicação. | Feed | B&S Carga de trabalho (brevidade) |
+| A ilustração do cartão ficou mais baixa (de 168 para 128 px): mais texto por tela, sem perder a identificação da equipe nem o selo "Arte demonstrativa". | Feed | B&S Carga de trabalho (densidade) |
+| **M10.** Os atalhos "Novidades das equipes" e "Quem está na pista" do Início usavam as letras "F" e "#" como ícone; agora usam jornal e pessoas, os mesmos ícones da barra inferior para os mesmos destinos. | Início | B&S Homogeneidade e coerência; Gestalt similaridade |
+
+Continuam de fora: M5 (vírgula decimal), M12 (explicar "GP"), M13 (unificar nomes dos destinos) e M14 (teste em aparelho real sob luz forte).
 
 ## Pendências para as próximas fases
 

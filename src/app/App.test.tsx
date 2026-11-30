@@ -99,6 +99,17 @@ describe('aplicativo (interface)', () => {
     expect(screen.getByRole('link', { name: /Acompanhar etapa/ })).toHaveAttribute('href', '#/espectadora/ao-vivo');
   });
 
+  it('os quatro atalhos do início começam com um ícone, como a barra inferior, e não com letras', async () => {
+    open('#/espectadora');
+    await screen.findByRole('heading', { name: 'GP Turbo Norte' }, ready);
+    for (const name of [/Quem lidera/, /Resultados das etapas/, /Novidades das equipes/, /Quem está na pista/]) {
+      const link = screen.getByRole('link', { name });
+      expect(link.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+    }
+    expect(screen.queryByText('F')).not.toBeInTheDocument();
+    expect(screen.queryByText('#')).not.toBeInTheDocument();
+  });
+
   it('simula a etapa 4 para a espectadora com pista, ordem dinâmica e origem identificada', async () => {
     open('#/espectadora/ao-vivo');
     expect(await screen.findByRole('heading', { name: 'Ao Vivo' }, ready)).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { setScenarioChoice } from '@/lib/demo-scenario';
 import { setPendingSimulation } from '@/lib/demo-settings';
 import { App } from './App';
@@ -49,7 +49,9 @@ describe('feed da espectadora', () => {
     const first = articles()[0]!;
     expect(within(first).getByRole('heading', { name: 'Resultado: GP Cajueiro' })).toBeInTheDocument();
     expect(within(first).getByText('Torque Lab')).toBeInTheDocument();
-    expect(within(first).getByText(/Etapa 3 · GP Cajueiro/)).toBeInTheDocument();
+    // com a etapa escolhida, o cartão diz só "Etapa 3": o nome do GP já está nos filtros
+    expect(within(first).getByText('Etapa 3')).toBeInTheDocument();
+    expect(within(first).queryByText(/Etapa 3 · GP Cajueiro/)).not.toBeInTheDocument();
     expect(within(first).getByText('Resultado', { selector: 'span' })).toBeInTheDocument();
     const when = within(first).getByText('27 set · 16:45');
     expect(when.tagName).toBe('TIME');
@@ -106,6 +108,14 @@ describe('feed da espectadora', () => {
     expect(within(quota).getByText('2 de 4')).toBeInTheDocument();
   });
 
+  it('a regra de 4 publicações aparece junto do limite, não no topo da tela', async () => {
+    await openFeed();
+    expect(screen.queryByText(/até 4 vezes por etapa/)).not.toBeInTheDocument();
+    press('Torque Lab');
+    const quota = screen.getByRole('region', { name: /Limite de publicações · Torque Lab/ });
+    expect(within(quota).getByText('Cada equipe pode publicar até 4 vezes por etapa.')).toBeInTheDocument();
+  });
+
   it('explica o estado vazio e oferece caminhos de volta', async () => {
     await openFeed();
     press('Aurora Speed');
@@ -113,13 +123,65 @@ describe('feed da espectadora', () => {
     expect(articles()).toHaveLength(0);
     expect(screen.getByRole('heading', { name: 'Nenhuma publicação com esses filtros' })).toBeInTheDocument();
     expect(screen.getByText(/Aurora Speed não tem publicações na etapa 2/)).toBeInTheDocument();
+    // um só "Limpar filtros", mesmo no estado vazio: o do cartão não repete o dos filtros
+    expect(screen.getAllByRole('button', { name: 'Limpar filtros' })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Ver todas as etapas de Aurora Speed' }));
     expect(screen.getByRole('button', { name: 'Etapa 2' })).toHaveAttribute('aria-pressed', 'false');
     expect(articles().length).toBeGreaterThan(0);
     press('Etapa 2');
-    fireEvent.click(within(screen.getByRole('main')).getAllByRole('button', { name: 'Limpar filtros' }).at(-1)!);
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }));
     expect(screen.getByRole('button', { name: 'Todas as equipes' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Todas as etapas' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('o topo é enxuto: sem subtítulo e com o aviso de demonstração em uma frase', async () => {
+    await openFeed();
+    expect(screen.queryByText(/Encontre as publicações de uma equipe/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Publicações e ilustrações fictícias, não enviadas pelas equipes/)).toBeInTheDocument();
+    // sem filtro escolhido, não há botão de limpar nem quadro de limite
+    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Limite de publicações/ })).not.toBeInTheDocument();
+  });
+
+  it('"Limpar filtros" fica logo depois dos filtros e antes do resumo', async () => {
+    await openFeed();
+    press('Vortex Motorsport');
+    const clear = screen.getByRole('button', { name: 'Limpar filtros' });
+    const stageGroup = screen.getByRole('group', { name: 'Etapa' });
+    expect(stageGroup.compareDocumentPosition(clear) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(clear.compareDocumentPosition(summary()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('o filtro escolhido traz um sinal além da cor, e os botões de etapa mostram só o número', async () => {
+    await openFeed();
+    press('Torque Lab');
+    expect(screen.getByRole('button', { name: 'Torque Lab' }).querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Apex Racing' }).querySelector('svg')).toBeNull();
+    // nome acessível completo, texto visível curto
+    expect(screen.getByRole('button', { name: 'Etapa 3' }).textContent).toBe('3');
+    expect(screen.getByRole('button', { name: 'Todas as etapas' }).textContent).toContain('Todas');
+  });
+
+  it('sem filtro de etapa, o cartão diz também o nome do GP', async () => {
+    await openFeed();
+    for (const a of articles()) expect(within(a).getByText(/^Etapa \d · GP /)).toBeInTheDocument();
+  });
+
+  it('a lista de equipes avisa quando há mais opções fora da tela e rola ao tocar na seta', async () => {
+    const widths = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(520);
+    const visible = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+    const scrollBy = vi.fn();
+    Object.defineProperty(Element.prototype, 'scrollBy', { configurable: true, writable: true, value: scrollBy });
+    try {
+      await openFeed();
+      fireEvent.click(await screen.findByRole('button', { name: 'Ver mais equipes' }));
+      expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: expect.any(Number) }));
+      expect(scrollBy.mock.calls[0]![0].left).toBeGreaterThan(0);
+    } finally {
+      widths.mockRestore();
+      visible.mockRestore();
+      delete (Element.prototype as { scrollBy?: unknown }).scrollBy;
+    }
   });
 
   it('mostra 8 publicações por vez e informa quantas faltam', async () => {

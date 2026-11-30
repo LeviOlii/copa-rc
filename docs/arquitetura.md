@@ -178,6 +178,8 @@ A página de resultado (`features/results`) é pensada para quem acompanha de fo
 
 ### Feed das equipes
 
+Tela enxuta (Tarefa 5): título, aviso de demonstração de uma frase, filtros e, só quando há filtro, "Limpar filtros" e o quadro de limite (que traz a regra de 4 publicações). A linha de equipes rola de lado com uma seta (`ScrollRow`) e os botões de filtro mostram um sinal de "ok" no item escolhido.
+
 As publicações fazem parte do campeonato (`Championship.feed`), então o feed lê o **mesmo modelo** das demais telas e nunca contradiz os resultados.
 
 - **Modelo** (`FeedPost`): equipe, etapa, tipo (`result`, `event`, `pilots`, `behind-the-scenes`), título, texto, pilotos citados, texto alternativo da imagem, `isDemo` e `publishedAt` (AAAA-MM-DDTHH:mm, **opcional**: a tela só mostra data e hora quando existem).

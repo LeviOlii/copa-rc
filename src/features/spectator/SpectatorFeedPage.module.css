@@ -1,11 +1,19 @@
+/* Aviso de demonstração em uma linha: sempre à vista, sem ocupar a primeira tela. */
 .notice {
-  display: grid;
-  gap: 4px;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
   border-left: 4px solid var(--data);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
   font-size: var(--fs-sm);
+  line-height: 1.4;
 }
 
-.notice span,
+.notice strong {
+  color: var(--text);
+}
+
 .filterLabel,
 .summary,
 .postMeta,
@@ -42,16 +50,42 @@
   scrollbar-width: none;
 }
 
-/* A linha de equipes rola de lado; o esmaecer da borda direita indica que há mais opções. */
+/*
+ * A linha de equipes rola de lado e vai até a borda da tela (o último botão aparece
+ * cortado). Quando há mais opções, o botão de seta sobre a borda direita diz isso e rola.
+ */
+.scrollWrap {
+  position: relative;
+  min-width: 0; /* sem isto, a linha cresce até o tamanho dos botões e não rola */
+  margin-right: calc(-1 * var(--sp-4));
+}
+
 .chipsScroll {
-  padding-right: var(--sp-6);
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  padding-right: var(--sp-4);
+}
+
+.scrollMore {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  padding-left: 8px;
+  border: 0;
+  background: linear-gradient(to right, transparent, var(--bg) 45%);
+  color: var(--text);
 }
 
 /* Etapas são poucas: quebram de linha em vez de esconder opções. */
 .chipsWrap {
   flex-wrap: wrap;
   overflow: visible;
+}
+
+.clearRow {
+  display: flex;
 }
 
 .chip,
@@ -68,6 +102,12 @@
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 600;
+}
+
+.chipNumber {
+  justify-content: center;
+  min-width: var(--touch);
+  padding: 0 var(--sp-2);
 }
 
 .chipActive {
@@ -106,6 +146,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  font-size: var(--fs-sm);
+}
+
+.quotaRule {
+  margin: 0;
+  color: var(--text-2);
   font-size: var(--fs-sm);
 }
 
@@ -170,27 +216,10 @@
   gap: var(--sp-3);
 }
 
-.summaryRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--sp-3);
-  padding-inline: 2px;
-}
-
-.summaryTitle {
-  font-size: var(--fs-lg);
-}
-
 .summary {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.emptyActions {
-  display: grid;
-  gap: var(--sp-2);
-  width: 100%;
+  margin: 0;
+  padding-inline: 2px;
+  font-weight: 600;
 }
 
 .posts {

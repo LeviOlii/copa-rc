@@ -1,7 +1,7 @@
 .artwork {
   position: relative;
   display: grid;
-  min-height: 168px;
+  min-height: 128px;
   overflow: hidden;
   place-items: center;
   background:
@@ -12,7 +12,7 @@
 .artwork svg {
   display: block;
   width: 100%;
-  max-height: 180px;
+  max-height: 132px;
 }
 
 .trackOuter,

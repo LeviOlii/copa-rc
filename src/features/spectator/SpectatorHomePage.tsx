@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Flag, MapPin, Medal, Radio, Trophy } from 'lucide-react';
+import { ArrowRight, CalendarDays, Flag, MapPin, Medal, Newspaper, Radio, Trophy, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useModel } from '@/app/providers/ChampionshipProvider';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -172,9 +172,7 @@ export function SpectatorHomePage() {
             </Link>
           )}
           <Link className={styles.quickLink} to={profilePath(profile, 'feed')}>
-            <span className={styles.feedMark} aria-hidden="true">
-              F
-            </span>
+            <Newspaper size={20} aria-hidden="true" />
             <span>
               <strong>Novidades das equipes</strong>
               <small>Publicações ilustrativas do campeonato</small>
@@ -182,9 +180,7 @@ export function SpectatorHomePage() {
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link className={styles.quickLink} to={profilePath(profile, 'pilotos-equipes')}>
-            <span className={styles.peopleMark} aria-hidden="true">
-              #
-            </span>
+            <Users size={20} aria-hidden="true" />
             <span>
               <strong>Quem está na pista</strong>
               <small>Encontre pilotos e suas equipes</small>
