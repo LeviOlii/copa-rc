@@ -74,15 +74,13 @@ export function SpectatorHomePage() {
 
         {isLive && (
           <p className={styles.honesty}>
-            Esta etapa é uma simulação da demonstração; não há dados reais ao vivo. Os resultados só valem na classificação
-            depois que ela termina.
+            Os resultados só valem na classificação depois que a etapa termina.
           </p>
         )}
 
         {focusRace?.status === 'scheduled' && (
           <p className={styles.honesty}>
-            {formatCountdown(daysBetween(championship.referenceDate, focusRace.date))}. A etapa ainda não começou; agenda e
-            resultados são demonstrativos.
+            {formatCountdown(daysBetween(championship.referenceDate, focusRace.date))}. A etapa ainda não começou.
           </p>
         )}
 
@@ -175,7 +173,7 @@ export function SpectatorHomePage() {
             <Newspaper size={20} aria-hidden="true" />
             <span>
               <strong>Novidades das equipes</strong>
-              <small>Publicações ilustrativas do campeonato</small>
+              <small>Publicações das equipes em cada etapa</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

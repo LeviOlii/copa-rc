@@ -44,6 +44,11 @@ export interface ProfileDefinition {
   persona: Persona;
   /** Momento do campeonato com que a demonstração começa para este perfil. */
   defaultScenario: DemoScenario;
+  /**
+   * Mostra o selo "Demo" na barra superior e os avisos de que o conteúdo é de
+   * demonstração. Decisão do grupo: a espectadora não vê esses avisos.
+   */
+  showDemoNotices: boolean;
   nav: readonly NavItem[];
 }
 
@@ -53,6 +58,7 @@ export const PROFILES: readonly ProfileDefinition[] = [
     slug: 'piloto',
     roleLabel: 'Piloto',
     defaultScenario: 'after-race-3',
+    showDemoNotices: true,
     persona: {
       name: 'Lucas Ferreira',
       age: 24,
@@ -72,6 +78,7 @@ export const PROFILES: readonly ProfileDefinition[] = [
     slug: 'espectadora',
     roleLabel: 'Espectadora',
     defaultScenario: 'race-4-live',
+    showDemoNotices: false,
     persona: {
       name: 'Mariana Costa',
       age: 29,

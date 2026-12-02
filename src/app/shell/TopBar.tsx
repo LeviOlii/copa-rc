@@ -14,6 +14,8 @@ export function TopBar({ profile, onOpenProfiles }: TopBarProps) {
   const { state } = useChampionshipLoader();
   const { theme, toggleTheme } = useTheme();
   const isDemo = state.status === 'ready' ? state.championship.source === 'demo' : true;
+  // Perfis sem avisos de demonstração (a espectadora) também não ganham o selo "Demo".
+  const showDemoBadge = isDemo && profile.showDemoNotices;
   const first = profile.persona.name.split(' ')[0];
 
   return (
@@ -26,7 +28,7 @@ export function TopBar({ profile, onOpenProfiles }: TopBarProps) {
         <span className={styles.wordmark}>
           RC <span>Championship</span>
         </span>
-        {isDemo && (
+        {showDemoBadge && (
           <span
             className={styles.demo}
             title="Pessoas, equipes, resultados e datas são fictícios."
@@ -50,7 +52,7 @@ export function TopBar({ profile, onOpenProfiles }: TopBarProps) {
         className={styles.profile}
         onClick={onOpenProfiles}
         aria-haspopup="dialog"
-        aria-label={`Perfil de demonstração: ${profile.persona.name}, ${profile.roleLabel}. Trocar perfil`}
+        aria-label={`${showDemoBadge ? 'Perfil de demonstração' : 'Perfil'}: ${profile.persona.name}, ${profile.roleLabel}. Trocar perfil`}
       >
         <span className={styles.avatar} aria-hidden="true">
           {initials(profile.persona.name)}

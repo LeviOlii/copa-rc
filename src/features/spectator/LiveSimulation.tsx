@@ -3,7 +3,6 @@ import { FastForward, Flag, Pause, Play, RotateCcw } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ProvenanceBadge } from '@/components/ui/ProvenanceBadge';
 import type { ChampionshipModel, PilotId, Race, ReplayModel } from '@/domain';
 import { Leaderboard } from '@/features/replay/Leaderboard';
 import type { ReplayPlayer, ReplaySpeed } from '@/features/replay/ReplayPlayer';
@@ -33,9 +32,10 @@ interface LiveSimulationProps {
 }
 
 /**
- * Acompanhamento da etapa para quem está de fora. Hoje é uma SIMULAÇÃO: usa as
- * voltas da etapa e termina exatamente no resultado que depois alimenta a
- * classificação. Nunca é apresentada como transmissão ao vivo.
+ * Acompanhamento da etapa para quem está de fora. Hoje é alimentado pelas voltas
+ * da etapa e termina exatamente no resultado que depois alimenta a classificação.
+ * Por decisão do grupo, a tela da espectadora não traz avisos de que o conteúdo é
+ * simulado ou fictício (a origem dos dados continua na camada de dados).
  *
  * Ordem da tela, do que mais interessa a quem está na arquibancada ao que só
  * serve à demonstração: aviso, pista, "Seus pilotos", placar e, por último, os
@@ -75,7 +75,7 @@ function LiveStage({
   }, [player, reduceMotion]);
 
   useEffect(() => {
-    if (state.ended) setAnnouncement('Simulação encerrada. O resultado e o pódio já podem ser vistos.');
+    if (state.ended) setAnnouncement('Etapa encerrada. O resultado e o pódio já podem ser vistos.');
   }, [state.ended]);
 
   useEffect(() => {
@@ -102,23 +102,17 @@ function LiveStage({
     setAnnouncement(result === 'added' ? `${name} agora está entre os seus pilotos.` : `${name} saiu dos seus pilotos.`);
   };
 
-  // O selo ao lado já diz "Simulação ilustrativa": aqui só o estado, para não repetir a palavra.
   const status = state.ended ? 'Encerrada' : state.playing ? 'Em andamento' : 'Pausada';
 
   return (
     <div className={styles.wrap}>
       <div className={styles.notice}>
         <div className={styles.topline}>
-          <ProvenanceBadge kind="simulation" />
           <span className={`${styles.livePill} ${state.playing ? styles.pulsing : ''}`} role="status">
             <span className={styles.liveDot} aria-hidden="true" />
-            <span className="sr-only">Simulação </span>
             {status}
           </span>
         </div>
-        <p className={styles.disclaimer}>
-          Etapa {race.round} · {race.name}. Posições, tempos e ultrapassagens são fictícios.
-        </p>
       </div>
 
       <TrackStage
@@ -127,7 +121,7 @@ function LiveStage({
         cars={cars}
         selectedPilotId={selectedPilotId}
         favoriteIds={favoriteIds}
-        label={`Simulação da etapa ${race.round}, ${race.name}. ${cars.length} carros percorrem a pista; a ordem atual aparece no placar abaixo.`}
+        label={`Pista da etapa ${race.round}, ${race.name}. ${cars.length} carros percorrem a pista; a ordem atual aparece no placar abaixo.`}
         header={<StageHeader player={player} totalLaps={replay.totalLaps} />}
       />
 
@@ -137,7 +131,7 @@ function LiveStage({
             <Flag size={18} aria-hidden="true" /> Bandeira quadriculada
           </p>
           <p className={styles.controlHint}>
-            A simulação da etapa {race.round} terminou. Veja quem subiu ao pódio e como ficou a classificação do campeonato.
+            A etapa {race.round} terminou. Veja quem subiu ao pódio e como ficou a classificação do campeonato.
           </p>
           <Button variant="primary" onClick={onShowResult}>
             Ver resultado e pódio
@@ -185,11 +179,11 @@ function LiveStage({
       </Card>
 
       <Card className={styles.controls}>
-        <p className={styles.controlHint}>
-          {reduceMotion && !state.playing && !state.ended
-            ? 'Animação pausada pela preferência de movimento reduzido. Toque em Retomar para ver a corrida.'
-            : 'Controles da demonstração: pause, reinicie ou vá direto ao final para simular o fim da etapa.'}
-        </p>
+        {reduceMotion && !state.playing && !state.ended && (
+          <p className={styles.controlHint}>
+            Animação pausada pela preferência de movimento reduzido. Toque em Retomar para ver a corrida.
+          </p>
+        )}
         <div className={styles.controlActions}>
           <button type="button" className={styles.controlButton} onClick={() => player.restart()}>
             <RotateCcw size={19} aria-hidden="true" />
@@ -199,7 +193,7 @@ function LiveStage({
             type="button"
             className={styles.playButton}
             onClick={() => player.toggle()}
-            aria-label={state.playing ? 'Pausar simulação' : state.ended ? 'Rever simulação' : 'Retomar simulação'}
+            aria-label={state.playing ? 'Pausar corrida' : state.ended ? 'Rever corrida' : 'Retomar corrida'}
           >
             {state.playing ? (
               <Pause size={20} fill="currentColor" aria-hidden="true" />

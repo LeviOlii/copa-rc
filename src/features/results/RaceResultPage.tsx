@@ -110,7 +110,6 @@ export function RaceResultPage() {
         <div>
           <ProvenanceBadge kind="final" />
         </div>
-        <p className={styles.note}>Resultado de demonstração: pilotos, equipes e tempos são fictícios.</p>
       </div>
 
       {/* key: ao trocar de etapa, a revelação do pódio recomeça */}

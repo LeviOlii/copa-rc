@@ -32,13 +32,13 @@ const press = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const summary = () => screen.getByRole('status');
 
 describe('feed da espectadora', () => {
-  it('identifica o conteúdo como demonstração, no aviso e em cada publicação', async () => {
+  it('não traz avisos de conteúdo fictício nem rótulos de demonstração, na tela ou nas publicações', async () => {
     await openFeed();
-    expect(screen.getByText('Conteúdo de demonstração')).toBeInTheDocument();
     expect(articles().length).toBeGreaterThan(0);
+    expect(screen.queryByText(/demonstra|fictíc|ilustrativ/i)).not.toBeInTheDocument();
     for (const article of articles()) {
-      expect(within(article).getByText('Demonstração')).toBeInTheDocument();
-      expect(within(article).getByText('Arte demonstrativa')).toBeInTheDocument();
+      expect(within(article).queryByText(/demonstra/i)).not.toBeInTheDocument();
+      expect(within(article).getByRole('img', { name: /^Ilustração: / })).toBeInTheDocument();
     }
   });
 
@@ -134,10 +134,9 @@ describe('feed da espectadora', () => {
     expect(screen.getByRole('button', { name: 'Todas as etapas' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('o topo é enxuto: sem subtítulo e com o aviso de demonstração em uma frase', async () => {
+  it('o topo é enxuto: só o título e os filtros, sem subtítulo nem avisos', async () => {
     await openFeed();
     expect(screen.queryByText(/Encontre as publicações de uma equipe/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Publicações e ilustrações fictícias, não enviadas pelas equipes/)).toBeInTheDocument();
     // sem filtro escolhido, não há botão de limpar nem quadro de limite
     expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Limite de publicações/ })).not.toBeInTheDocument();

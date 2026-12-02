@@ -24,7 +24,7 @@ describe('etapa em andamento (espectadora)', () => {
   it('roda em tempo real: o cronômetro não corre mais rápido que o relógio', async () => {
     window.location.hash = '#/espectadora/ao-vivo';
     render(<App />);
-    await screen.findByRole('button', { name: 'Pausar simulação' }, { timeout: 5000 });
+    await screen.findByRole('button', { name: 'Pausar corrida' }, { timeout: 5000 });
 
     const started = performance.now();
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -40,7 +40,7 @@ describe('etapa em andamento (espectadora)', () => {
 async function openLive() {
   window.location.hash = '#/espectadora/ao-vivo';
   render(<App />);
-  await screen.findByRole('button', { name: 'Pausar simulação' }, { timeout: 5000 });
+  await screen.findByRole('button', { name: 'Pausar corrida' }, { timeout: 5000 });
   return screen.getByRole('list', { name: 'Classificação ao vivo' });
 }
 
@@ -121,19 +121,19 @@ describe('pilotos preferidos no Ao Vivo', () => {
 });
 
 describe('organização da tela Ao Vivo', () => {
-  it('o placar vem antes dos controles da demonstração e depois da pista', async () => {
+  it('o placar vem antes dos controles e depois da pista', async () => {
     const board = await openLive();
-    const track = screen.getByRole('img', { name: /Simulação da etapa 4/ });
-    const controls = screen.getByText(/Controles da demonstração/);
+    const track = screen.getByRole('img', { name: /Pista da etapa 4/ });
+    const controls = screen.getByRole('button', { name: 'Reiniciar' });
     const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
     expect(track.compareDocumentPosition(board) & FOLLOWING).toBeTruthy();
     expect(board.compareDocumentPosition(controls) & FOLLOWING).toBeTruthy();
   });
 
-  it('o aviso de simulação é um bloco só, sem repetir a mesma frase', async () => {
+  it('a tela mostra só o estado da etapa, sem avisos de simulação nem de dados fictícios', async () => {
     await openLive();
-    expect(screen.getAllByText('Simulação ilustrativa')).toHaveLength(1);
-    expect(screen.getAllByText(/Posições, tempos e ultrapassagens são fictícios/)).toHaveLength(1);
+    expect(screen.getByText('Em andamento', { selector: '[role="status"]' })).toBeInTheDocument();
+    expect(screen.queryByText(/simula|fictíc|demonstra|ilustrativ/i)).not.toBeInTheDocument();
   });
 
   it('a volta aparece no cabeçalho do placar, não repetida em cada linha', async () => {

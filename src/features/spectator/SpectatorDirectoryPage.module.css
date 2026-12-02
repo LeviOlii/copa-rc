@@ -1,9 +1,3 @@
-.notice {
-  border-left: 4px solid var(--data);
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-}
-
 .switch {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -4,8 +4,7 @@ import { POST_KINDS } from './spectator-content';
 import styles from './SpectatorPostArtwork.module.css';
 
 /**
- * Ilustração de uma publicação de demonstração. Não é foto de ninguém: o texto
- * alternativo vem do dado e o selo "Arte demonstrativa" fica sempre visível.
+ * Ilustração de uma publicação. O texto alternativo vem do dado.
  */
 export function SpectatorPostArtwork({
   team,
@@ -22,7 +21,7 @@ export function SpectatorPostArtwork({
       className={styles.artwork}
       style={{ '--team': team.color } as CSSProperties}
       role="img"
-      aria-label={`Ilustração demonstrativa: ${description}`}
+      aria-label={`Ilustração: ${description}`}
     >
       <svg viewBox="0 0 360 180" aria-hidden="true" focusable="false">
         <path className={styles.trackOuter} d="M-20 142 C38 142 30 48 104 48 H252 C326 48 330 138 390 138" />
@@ -40,7 +39,6 @@ export function SpectatorPostArtwork({
       <span className={styles.emblem} aria-hidden="true">
         <Icon size={18} />
       </span>
-      <span className={styles.artLabel}>Arte demonstrativa</span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CalendarDays, FlaskConical, MapPin, Radio } from 'lucide-react';
+import { CalendarDays, MapPin, Radio } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useBaseChampionship, useModel } from '@/app/providers/ChampionshipProvider';
 import { useProfile } from '@/app/providers/ProfileProvider';
@@ -48,7 +48,7 @@ export function SpectatorLivePage() {
         <PageHeader
           eyebrow="Etapa em andamento"
           title="Ao Vivo"
-          subtitle={`Acompanhe a etapa ${liveRace.round} como se estivesse na arquibancada: veja os carros, as ultrapassagens e quem lidera.`}
+          subtitle={`Acompanhe a etapa ${liveRace.round} da arquibancada: veja os carros, as ultrapassagens e quem lidera.`}
         />
         {replay ? (
           <LiveSimulation model={model} race={liveRace} replay={replay} onShowResult={showResult} />
@@ -115,17 +115,16 @@ export function SpectatorLivePage() {
       {selectable && simulationMoment && upcoming && (
         <Card tone="data" aria-labelledby="demo-live-title">
           <div className={styles.demoHead}>
-            <FlaskConical size={18} aria-hidden="true" />
+            <Radio size={18} aria-hidden="true" />
             <h2 className={styles.nextTitle} id="demo-live-title">
-              Para a demonstração
+              Etapa {upcoming.round} em andamento
             </h2>
           </div>
           <p className={styles.nextInfo}>
-            Quer ver como é acompanhar uma etapa em andamento? Esta simulação usa dados fictícios e leva você até o
-            resultado e ao pódio.
+            Veja como é acompanhar a etapa {upcoming.round} enquanto ela acontece, até o resultado e o pódio.
           </p>
           <div className={styles.actions}>
-            <Button onClick={() => setChoice(simulationMoment)}>Simular a etapa {upcoming.round} em andamento</Button>
+            <Button onClick={() => setChoice(simulationMoment)}>Acompanhar a etapa {upcoming.round}</Button>
           </div>
         </Card>
       )}

@@ -4,7 +4,7 @@
   gap: var(--sp-3);
 }
 
-/* Um único bloco de aviso: selo, estado da simulação e uma frase. */
+/* Estado da etapa (em andamento, pausada ou encerrada). */
 .notice {
   display: grid;
   gap: var(--sp-2);
@@ -44,7 +44,6 @@
   animation: pulse 1.4s ease-out infinite;
 }
 
-.disclaimer,
 .controlHint,
 .boardHint {
   color: var(--text-2);

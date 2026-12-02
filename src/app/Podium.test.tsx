@@ -22,15 +22,15 @@ function open(hash: string, moment: ScenarioChoice = 'auto') {
 }
 
 describe('etapa 4 → pódio: o fluxo da espectadora', () => {
-  it('acompanha a simulação até o fim e chega ao pódio com a classificação atualizada', async () => {
+  it('acompanha a etapa até o fim e chega ao pódio com a classificação atualizada', async () => {
     open('#/espectadora/ao-vivo');
     await screen.findByRole('heading', { name: 'Ao Vivo' }, ready);
     expect(screen.queryByRole('button', { name: 'Ver resultado e pódio' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Ir para o final/ }));
     const finished = await screen.findByRole('region', { name: /Bandeira quadriculada/ }, { timeout: 8000 });
-    // a simulação nunca é apresentada como resultado oficial: o botão é explícito
-    expect(within(finished).getByText(/simulação da etapa 4 terminou/)).toBeInTheDocument();
+    // nada muda sozinho ao terminar: o resultado e o pódio abrem por um botão explícito
+    expect(within(finished).getByText(/A etapa 4 terminou/)).toBeInTheDocument();
 
     fireEvent.click(within(finished).getByRole('button', { name: 'Ver resultado e pódio' }));
     expect(await screen.findByRole('heading', { name: 'GP Turbo Norte', level: 1 }, { timeout: 5000 })).toBeInTheDocument();
@@ -162,13 +162,13 @@ describe('início da espectadora por momento do campeonato', () => {
 });
 
 describe('Ao Vivo sem etapa em andamento', () => {
-  it('explica que nada está acontecendo e oferece a simulação como demonstração explícita', async () => {
+  it('explica que nada está acontecendo e oferece acompanhar a etapa 4', async () => {
     open('#/espectadora/ao-vivo', 'after-race-3');
     expect(await screen.findByText('Nenhuma etapa em andamento', {}, ready)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ver resultado da etapa 3/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Simular a etapa 4 em andamento/ }));
-    expect(await screen.findByText('Simulação ilustrativa', {}, ready)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Posições na pista' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Acompanhar a etapa 4' }));
+    expect(await screen.findByRole('heading', { name: 'Posições na pista' }, ready)).toBeInTheDocument();
+    expect(screen.queryByText(/simula|fictíc|demonstra/i)).not.toBeInTheDocument();
   });
 
   it('depois da etapa 4 também não há corrida em andamento, e o resultado está à mão', async () => {

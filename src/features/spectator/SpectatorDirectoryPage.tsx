@@ -42,10 +42,6 @@ export function SpectatorDirectoryPage() {
         subtitle="Reconheça quem está na pista pelo nome, número do carro e equipe."
       />
 
-      <Card className={styles.notice}>
-        Participantes e equipes são fictícios e fazem parte dos dados de demonstração.
-      </Card>
-
       <div className={styles.switch} role="group" aria-label="Tipo de participantes">
         <button
           type="button"

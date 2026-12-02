@@ -31,7 +31,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * à vista. Lê as publicações do mesmo modelo das demais telas, então só mostra o
  * que já existe no momento escolhido para o campeonato.
  *
- * O topo é enxuto de propósito (título, um aviso de uma linha e os filtros) para
+ * O topo é enxuto de propósito (título e filtros) para
  * a primeira publicação aparecer logo; o que explica uma regra fica junto da
  * coisa que ela explica (a regra de 4 publicações, no quadro de limite).
  */
@@ -83,10 +83,6 @@ export function SpectatorFeedPage() {
   return (
     <>
       <PageHeader eyebrow="Bastidores do campeonato" title="Feed das equipes" />
-
-      <p className={styles.notice}>
-        <strong>Conteúdo de demonstração</strong> Publicações e ilustrações fictícias, não enviadas pelas equipes.
-      </p>
 
       <section className={styles.filters} aria-label="Filtros do feed">
         <div className={styles.filterGroup}>
@@ -317,7 +313,6 @@ function PostCard({ post, model, showRaceName }: { post: FeedPost; model: Champi
             <KindIcon size={12} aria-hidden="true" />
             {kind.label}
           </Badge>
-          {post.isDemo && <Badge tone="data">Demonstração</Badge>}
           {when && post.publishedAt && (
             <time className={styles.when} dateTime={post.publishedAt}>
               {when}

@@ -164,6 +164,24 @@ Origem: melhoria M9 do relatório de 18/11/2026 ("textos desnecessários" e "aff
 
 Continuam de fora: M5 (vírgula decimal), M12 (explicar "GP"), M13 (unificar nomes dos destinos) e M14 (teste em aparelho real sob luz forte).
 
+## Decisão do grupo — espectadora sem avisos de demonstração
+
+Em 30/11/2026 o grupo decidiu que a interface da espectadora (Mariana) **não traz textos dizendo que o conteúdo é simulado, fictício ou de demonstração**: todos que avaliam o projeto já sabem disso. Isso **substitui**, só para a espectadora, as decisões anteriores de honestidade que aparecem nas seções acima (selo "Demo", selo "Simulação ilustrativa", selo "Demonstração" nas publicações, "Arte demonstrativa" e os avisos de dados fictícios). As telas do piloto continuam como estavam.
+
+O que saiu, tela por tela:
+
+| Tela | Texto removido ou trocado |
+| --- | --- |
+| Barra superior | Selo "Demo" e o nome acessível "Perfil de demonstração" (agora "Perfil: Mariana Costa, Espectadora"). O selo é controlado por `showDemoNotices` em `profiles.ts`. |
+| Início | "Esta etapa é uma simulação da demonstração; não há dados reais ao vivo." (fica só "Os resultados só valem na classificação depois que a etapa termina."); "agenda e resultados são demonstrativos" (etapa agendada); "Publicações ilustrativas do campeonato" (agora "Publicações das equipes em cada etapa"). |
+| Ao Vivo | Selo "Simulação ilustrativa", "Simulação em andamento" (agora só o estado: "Em andamento", "Pausada" ou "Encerrada"), "Posições, tempos e ultrapassagens são fictícios", "Controles da demonstração...", "A simulação da etapa terminou" (agora "A etapa terminou"), "como se estivesse na arquibancada" e os nomes acessíveis "Pausar/Retomar/Rever simulação" (agora "...corrida") e "Simulação da etapa" da pista (agora "Pista da etapa"). |
+| Ao Vivo sem etapa em andamento | Cartão "Para a demonstração... Esta simulação usa dados fictícios" e o botão "Simular a etapa 4 em andamento" (agora "Etapa 4 em andamento" e "Acompanhar a etapa 4"). |
+| Resultado da etapa | "Resultado de demonstração: pilotos, equipes e tempos são fictícios." |
+| Feed | Aviso "Conteúdo de demonstração", selo "Demonstração" em cada publicação, etiqueta "Arte demonstrativa" nas ilustrações e o nome acessível "Ilustração demonstrativa". |
+| Pilotos e equipes | "Participantes e equipes são fictícios e fazem parte dos dados de demonstração." |
+
+O que **continua**: os dados seguem marcados como de demonstração na camada de dados (`isDemo`, `source: 'demo'`) e validados; a folha de perfil (seletor de perfil e de momento do campeonato) continua dizendo que é um seletor de demonstração, por ser o controle usado para apresentar o projeto; o piloto mantém o selo "Demo" e seus avisos. O teste `NoDemoNotices.test.tsx` garante que nenhuma das seis telas da espectadora (texto visível e nomes acessíveis) volte a trazer esses termos.
+
 ## Pendências para as próximas fases
 
 - Conectar telemetria autorizada para substituir a simulação acadêmica pelo placar realmente ao vivo, informando atualização e perda de sinal.

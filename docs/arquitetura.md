@@ -188,6 +188,10 @@ As publicações fazem parte do campeonato (`Championship.feed`), então o feed 
 - **Dados de demonstração** (`src/data/demo/feed-seed.ts`): 54 publicações. As de bastidores, pilotos e acontecimentos são escritas à mão, sem citar tempos nem colocações que não estejam nos resultados; os **resumos de resultado são gerados** a partir dos resultados e das regras de pontos (uma por equipe que pontuou na etapa), então o texto sempre bate com a classificação. Torque Lab (etapas 3 e 4) e Vortex (etapa 4) chegam ao limite de 4, o que exercita o aviso na tela.
 - **Visibilidade por momento**: cada momento do campeonato tem um "agora" (`SCENARIO_NOW`) e só entram as publicações feitas até ele. Após a etapa 3 há 38 publicações, nenhuma sobre a etapa 4; com a etapa 4 em andamento há 45 (só as de antes e durante a largada, sem resumos de resultado); após a etapa 4 há as 54.
 
+### Avisos de demonstração por perfil
+
+Cada perfil (`profiles.ts`) diz se mostra os avisos de demonstração (`showDemoNotices`): o piloto mostra, a espectadora não (decisão do grupo, registrada em `docs/decisoes-ihc.md`). Hoje o campo controla o selo "Demo" da barra superior; os textos das telas da espectadora foram retirados direto das telas. A marcação dos dados como de demonstração (`isDemo`, `source`) não muda.
+
 ### Pilotos preferidos (Ao Vivo)
 
 `src/lib/favorite-pilots.ts` guarda até 3 pilotos que a espectadora escolheu acompanhar: só no aparelho (`localStorage`, chave `rcc:favorite-pilots`), sem conta, com fallback em memória se o armazenamento estiver bloqueado e leitura tolerante a dados inválidos (repetidos, em excesso, fora do formato). `useFavoritePilots()` entrega a lista de forma estável (`useSyncExternalStore`) e acompanha mudanças de outras abas. O `Leaderboard` e a `TrackStage` são compartilhados com o replay do piloto e só mostram estrela, faixa e anel quando recebem os preferidos (`favoritePilotIds`, `onToggleFavorite`, `favoriteIds`); sem eles, nada muda no replay. A faixa "Seus pilotos" (`features/spectator/FavoritePilots`) lê a posição de cada preferido do mesmo retrato da corrida que o placar usa.

@@ -95,7 +95,8 @@ describe('aplicativo (interface)', () => {
     open('#/espectadora');
     expect(await screen.findByRole('heading', { name: 'GP Turbo Norte' }, ready)).toBeInTheDocument();
     expect(screen.getByText('Em andamento')).toBeInTheDocument();
-    expect(screen.getByText(/não há dados reais ao vivo/)).toBeInTheDocument();
+    expect(screen.getByText(/Os resultados só valem na classificação depois que a etapa termina/)).toBeInTheDocument();
+    expect(screen.queryByText(/simula|fictíc|dados reais/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Acompanhar etapa/ })).toHaveAttribute('href', '#/espectadora/ao-vivo');
   });
 
@@ -110,30 +111,27 @@ describe('aplicativo (interface)', () => {
     expect(screen.queryByText('#')).not.toBeInTheDocument();
   });
 
-  it('simula a etapa 4 para a espectadora com pista, ordem dinâmica e origem identificada', async () => {
+  it('mostra a etapa 4 para a espectadora com pista, estado, ordem dinâmica e controles', async () => {
     open('#/espectadora/ao-vivo');
     expect(await screen.findByRole('heading', { name: 'Ao Vivo' }, ready)).toBeInTheDocument();
-    expect(screen.getByText('Simulação ilustrativa')).toBeInTheDocument();
-    expect(screen.getByText(/Posições, tempos e ultrapassagens são fictícios/)).toBeInTheDocument();
-    expect(screen.getAllByText(/GP Turbo Norte/)).toHaveLength(2);
-    expect(screen.getByRole('img', { name: /Simulação da etapa 4, GP Turbo Norte/ })).toBeInTheDocument();
+    expect(await screen.findByText('Em andamento', { selector: '[role="status"]' })).toBeInTheDocument();
+    expect(screen.getAllByText(/GP Turbo Norte/)).toHaveLength(1);
+    expect(screen.getByRole('img', { name: /Pista da etapa 4, GP Turbo Norte/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Posições na pista' })).toBeInTheDocument();
-    // etapa em andamento não se acelera: só controles de demonstração, sem velocidade
-    expect(screen.getByText(/Controles da demonstração/)).toBeInTheDocument();
+    // etapa em andamento não se acelera: só pausar, reiniciar e ir para o final, sem velocidade
     expect(screen.queryByRole('radiogroup', { name: /Velocidade/ })).not.toBeInTheDocument();
     expect(screen.queryByText('Velocidade')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reiniciar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Ir para o final/ })).toBeInTheDocument();
-    // a simulação começa sozinha; a pessoa pode pausar e retomar
-    fireEvent.click(await screen.findByRole('button', { name: 'Pausar simulação' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Retomar simulação' }));
-    expect(await screen.findByRole('button', { name: 'Pausar simulação' })).toBeInTheDocument();
+    // a corrida começa sozinha; a pessoa pode pausar e retomar
+    fireEvent.click(await screen.findByRole('button', { name: 'Pausar corrida' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Retomar corrida' }));
+    expect(await screen.findByRole('button', { name: 'Pausar corrida' })).toBeInTheDocument();
   });
 
-  it('permite explorar e filtrar publicações demonstrativas das equipes', async () => {
+  it('permite explorar e filtrar as publicações das equipes', async () => {
     open('#/espectadora/feed');
     expect(await screen.findByRole('heading', { name: 'Feed das equipes' }, ready)).toBeInTheDocument();
-    expect(screen.getByText('Conteúdo de demonstração')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Torque Lab' }));
     expect(screen.getByRole('button', { name: 'Torque Lab' })).toHaveAttribute('aria-pressed', 'true');
     // os filtros combinados, a cota e a paginação são cobertos em Feed.test.tsx
