@@ -28,7 +28,7 @@ describe('Simulador', () => {
     await openSimulator();
     expect(chip(2)).toBeChecked();
     const verdict = screen.getByRole('region', { name: '2º lugar' });
-    expect(within(verdict).getByText('Condicional')).toBeInTheDocument();
+    expect(within(verdict).getByText('Possível')).toBeInTheDocument();
     expect(verdict).toHaveTextContent(/pelo menos 9 pts/);
     expect(verdict).toHaveTextContent('Melhor posição');
   });
@@ -38,7 +38,7 @@ describe('Simulador', () => {
     expect(chip(3)).toHaveAccessibleName(/Sua posição atual/);
     expect(chip(1)).toHaveAccessibleName(/possível, mas depende dos resultados/);
     expect(chip(12)).toHaveAccessibleName(/garantida, comprovada matematicamente/);
-    expect(screen.getByRole('list', { name: 'Legenda dos estados' })).toHaveTextContent(/Garantida.*Condicional.*Só com empate.*Impossível/);
+    expect(screen.getByRole('list', { name: 'Legenda dos estados' })).toHaveTextContent(/Garantida.*Possível.*Só com empate.*Impossível/);
   });
 
   it('só chama de garantida o que é comprovado: 12º sim, 1º não', async () => {
@@ -50,7 +50,7 @@ describe('Simulador', () => {
 
     fireEvent.click(chip(1));
     const title = await screen.findByRole('region', { name: '1º lugar' });
-    expect(within(title).getByText('Condicional')).toBeInTheDocument();
+    expect(within(title).getByText('Possível')).toBeInTheDocument();
     expect(title).not.toHaveTextContent('Garantida');
   });
 
@@ -70,7 +70,7 @@ describe('Simulador', () => {
     const verdict = await screen.findByRole('region', { name: '1º lugar' });
     expect(within(verdict).getByText('Impossível')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Fim do campeonato' }));
-    expect(within(await screen.findByRole('region', { name: '1º lugar' })).getByText('Condicional')).toBeInTheDocument();
+    expect(within(await screen.findByRole('region', { name: '1º lugar' })).getByText('Possível')).toBeInTheDocument();
   });
 
   it('o mapa de resultados mostra os quatro estados e aplica o cenário ao tocar', async () => {

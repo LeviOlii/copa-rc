@@ -19,7 +19,7 @@ export const STATUS_META: Record<OutcomeStatus, StatusMeta> = {
     className: styles.guaranteed!,
   },
   possible: {
-    label: 'Condicional',
+    label: 'Possível',
     description: 'possível, mas depende dos resultados dos adversários',
     Icon: CircleDashed,
     className: styles.possible!,

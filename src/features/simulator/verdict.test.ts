@@ -20,7 +20,7 @@ describe('buildVerdict (Lucas, 3º com 11 pts)', () => {
     expect(verdict.details.join(' ')).toMatch(/Comprovado/);
   });
 
-  it('o 1º lugar é condicional: possível, mas nunca garantido', () => {
+  it('o 1º lugar é possível, mas nunca garantido', () => {
     const verdict = buildVerdict(final, 1);
     expect(verdict.status).toBe('possible');
     expect(verdict.summary).toMatch(/Possível, mas depende/);

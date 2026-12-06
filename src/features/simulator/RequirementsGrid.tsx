@@ -22,7 +22,7 @@ function placingLabel(placing: number, slots: number): string {
 
 /**
  * Mapa dos SEUS resultados: cada célula é uma combinação de colocações nas etapas
- * restantes e mostra, para a posição desejada, se ela é garantida, condicional, só
+ * restantes e mostra, para a posição desejada, se ela é garantida, possível, só
  * com empate ou impossível. Sem inventar nada: cada estado vem da análise exata.
  *
  * Com 1 etapa restante é uma linha; com 2, uma grade; com 3, escolhe-se por etapa.

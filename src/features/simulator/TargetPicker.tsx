@@ -12,7 +12,7 @@ interface TargetPickerProps {
 
 /**
  * Escolha da posição desejada. Cada posição já mostra, no próprio botão, se ela é
- * garantida, condicional, só com empate ou impossível: dá para escolher vendo o
+ * garantida, possível, só com empate ou impossível: dá para escolher vendo o
  * panorama inteiro (reconhecimento em vez de memorização).
  */
 export function TargetPicker({ predictor, target, onChange }: TargetPickerProps) {

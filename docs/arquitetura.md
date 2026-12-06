@@ -123,13 +123,13 @@ Definidos em `performance.ts` e usados nos gráficos. Como as pistas têm tempos
 | Estado | Condição | Significado |
 | --- | --- | --- |
 | Garantida | `worst ≤ P` | vale em TODOS os resultados possíveis, mesmo perdendo todos os empates |
-| Condicional | `bestOutright ≤ P < worst` | existe resultado que leva lá, mas depende dos rivais |
+| Possível | `bestOutright ≤ P < worst` | existe resultado que leva lá, mas depende dos rivais |
 | Só com empate | `bestShared ≤ P < bestOutright` | só empatando; como o desempate é indefinido, não conta como conquista |
 | Impossível | `bestShared > P` | nem o melhor cenário chega lá |
 
 **Exatidão.** `slot-solver.ts` resolve duas perguntas sobre os adversários, para um limite T: quantos podem ficar acima de T no melhor caso (`minPilotsAbove`) e no pior (`maxPilotsAbove`). Os argumentos (sacrificar o de menor folga; os maiores slots vão para quem já está acima; trazer primeiro quem precisa de menos pontos) estão nos comentários do código. Como validação, os testes comparam o resultado com a **enumeração completa** de todos os resultados possíveis em 400 casos aleatórios do solver e 150 campeonatos aleatórios da análise, além de fatos derivados à mão (ex.: vencendo as duas etapas, o pior caso de Lucas é 3º). A análise completa de Lucas leva cerca de 3 ms.
 
-**Horizonte.** `next` considera só a próxima etapa (projeção, "ainda resta N etapa"); `final` considera todas as restantes (classificação final). A mesma posição pode ter estados diferentes nos dois (ex.: o título é impossível após a etapa 4 e condicional no fim).
+**Horizonte.** `next` considera só a próxima etapa (projeção, "ainda resta N etapa"); `final` considera todas as restantes (classificação final). A mesma posição pode ter estados diferentes nos dois (ex.: o título é impossível após a etapa 4 e possível no fim).
 
 **Cenários.** Cada cenário = colocações do piloto (escolhidas no mapa) + comportamento dos adversários:
 - *Mais favorável / Mais difícil*: são o melhor e o pior caso reais, obtidos do solver (distribuição concreta, não amostragem);
