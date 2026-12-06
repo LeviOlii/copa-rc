@@ -29,6 +29,11 @@
   text-align: left;
 }
 
+.table th:last-child,
+.table td:last-child {
+  white-space: nowrap;
+}
+
 .table td {
   padding: var(--sp-2);
   border-top: 1px solid var(--border);
@@ -65,8 +70,10 @@
 }
 
 .fastest {
+  display: inline-block;
   color: var(--text);
   background: var(--data-soft);
   border-radius: 6px;
-  padding: 2px 6px;
+  white-space: nowrap;
+  padding: 2px 4px;
 }
