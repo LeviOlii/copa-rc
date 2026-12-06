@@ -68,7 +68,7 @@ export function HeatMatrix({ performance }: HeatMatrixProps) {
       <ChartTitle
         id="heat-matrix-title"
         title="Baterias e prova final"
-        subtitle="Sua posição em cada sessão. Quanto mais claro, mais perto do 1º lugar."
+        subtitle="As baterias dividem as voltas da etapa; a prova mostra o resultado consolidado."
       />
       <table className={styles.table}>
         <caption className="sr-only">Posição em cada bateria e na prova final, por etapa</caption>

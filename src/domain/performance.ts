@@ -66,12 +66,7 @@ export function getPilotPerformance(
       (s) => s.pilotId === pilotId,
     );
     const winner = results.final.find((e) => e.position === 1);
-    const pilotBest = [
-      bestLapOf(entry.lapTimesMs),
-      ...results.heats.map((h) =>
-        bestLapOf(h.entries.find((e) => e.pilotId === pilotId)?.lapTimesMs ?? []),
-      ),
-    ].reduce<number | null>((min, lap) => (lap === null ? min : min === null ? lap : Math.min(min, lap)), null);
+    const pilotBest = bestLapOf(entry.lapTimesMs);
 
     const raceFastestMs = raceFastestLap(championship, race.id)?.timeMs ?? null;
     const avgLapMs =

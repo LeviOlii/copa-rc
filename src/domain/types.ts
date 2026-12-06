@@ -73,7 +73,7 @@ export interface FinalEntry {
   lapTimesMs: readonly number[];
 }
 
-/** Resultado de um piloto em uma bateria (sessão cronometrada). */
+/** Resultado do piloto no trecho da prova correspondente à bateria. */
 export interface HeatEntry {
   pilotId: PilotId;
   position: number;
@@ -83,7 +83,9 @@ export interface HeatEntry {
 export interface Heat {
   /** Número da bateria dentro da etapa (1, 2, 3...). */
   index: number;
-  durationMs: number;
+  /** Intervalo de voltas da prova coberto por esta bateria, inclusive. */
+  firstLap: number;
+  lastLap: number;
   entries: readonly HeatEntry[];
 }
 

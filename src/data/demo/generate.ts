@@ -57,22 +57,6 @@ function lapsSummingTo(
   return laps;
 }
 
-function lapsUntil(
-  rng: () => number,
-  meanMs: number,
-  durationMs: number,
-): number[] {
-  const laps: number[] = [];
-  let elapsed = 0;
-  while (elapsed < durationMs) {
-    const start = laps.length === 0 ? 0.04 : 0;
-    const lap = Math.round(meanMs * (1 + start + clippedNoise(rng, 0.018, 0.045)));
-    laps.push(lap);
-    elapsed += lap;
-  }
-  return laps;
-}
-
 export interface RaceGenerationSpec {
   raceId: RaceId;
   seed: number;
@@ -84,17 +68,62 @@ export interface RaceGenerationSpec {
   /** Pilotos que abandonaram e em que volta. */
   dnf?: Readonly<Record<PilotId, number>>;
   heatCount: number;
-  heatDurationMs: number;
+  fastestLapPilotId?: PilotId;
+}
+
+function heatLapRanges(totalLaps: number, heatCount: number) {
+  const lapsPerHeat = Math.floor(totalLaps / heatCount);
+  const extraLaps = totalLaps % heatCount;
+  let firstLap = 1;
+
+  return Array.from({ length: heatCount }, (_, index) => {
+    const lapCount = lapsPerHeat + (index < extraLaps ? 1 : 0);
+    const range = { firstLap, lastLap: firstLap + lapCount - 1 };
+    firstLap += lapCount;
+    return range;
+  });
+}
+
+function ensureFastestLapInFinalHeat(
+  entries: readonly FinalEntry[],
+  pilotId: PilotId,
+  firstLap: number,
+  lastLap: number,
+): FinalEntry[] {
+  const target = entries.find((entry) => entry.pilotId === pilotId);
+  if (!target) throw new Error(`Unknown fastest-lap pilot: ${pilotId}`);
+
+  const opponents = entries.filter((entry) => entry.pilotId !== pilotId);
+  const fastestOpponent = Math.min(...opponents.flatMap((entry) => entry.lapTimesMs));
+  const segmentStart = firstLap - 1;
+  const segmentEnd = Math.min(lastLap, target.lapTimesMs.length);
+  const segment = target.lapTimesMs.slice(segmentStart, segmentEnd);
+  if (segment.length < 2) return [...entries];
+
+  const segmentBest = Math.min(...segment);
+  if (segmentBest < fastestOpponent) return [...entries];
+
+  const segmentWorst = Math.max(...segment);
+  const bestIndex = segmentStart + segment.indexOf(segmentBest);
+  const worstIndex = segmentStart + segment.lastIndexOf(segmentWorst);
+  const improvedTime = fastestOpponent - 1;
+  const adjustment = segmentBest - improvedTime;
+  const lapTimesMs = [...target.lapTimesMs];
+  lapTimesMs[bestIndex] = improvedTime;
+  lapTimesMs[worstIndex] = (lapTimesMs[worstIndex] ?? 0) + adjustment;
+
+  return entries.map((entry) => (entry.pilotId === pilotId ? { ...entry, lapTimesMs } : entry));
 }
 
 export function generateRaceResults(spec: RaceGenerationSpec): RaceResults {
   const rng = createRng(spec.seed);
   const dnf = spec.dnf ?? {};
+  const ranges = heatLapRanges(spec.finalLaps, spec.heatCount);
 
   // Prova final -------------------------------------------------------------
   const leaderTotal = Math.round(spec.baseLapMs * spec.finalLaps);
   let gap = 0;
-  const final: FinalEntry[] = spec.order.map((pilotId, index) => {
+  let final: FinalEntry[] = spec.order.map((pilotId, index) => {
     const abandonedAfter = dnf[pilotId];
     if (abandonedAfter !== undefined) {
       const mean = spec.baseLapMs * (1 + 0.012 * index);
@@ -113,24 +142,33 @@ export function generateRaceResults(spec: RaceGenerationSpec): RaceResults {
       lapTimesMs: lapsSummingTo(rng, spec.finalLaps, leaderTotal + gap),
     };
   });
+  const finalHeat = ranges.at(-1);
+  if (spec.fastestLapPilotId && finalHeat) {
+    final = ensureFastestLapInFinalHeat(final, spec.fastestLapPilotId, finalHeat.firstLap, finalHeat.lastLap);
+  }
 
-  // Baterias ----------------------------------------------------------------
-  const heatFactors = [1.012, 1.004, 0.998, 0.995];
-  const heats: Heat[] = Array.from({ length: spec.heatCount }, (_, h) => {
-    const factor = heatFactors[h] ?? 1;
-    const entries: Omit<HeatEntry, 'position'>[] = spec.order.map((pilotId, rank) => {
-      const mean =
-        spec.baseLapMs * factor * (1 + 0.0085 * rank + clippedNoise(rng, 0.007, 0.02));
-      return { pilotId, lapTimesMs: lapsUntil(rng, mean, spec.heatDurationMs) };
-    });
+  // Baterias são trechos consecutivos da mesma prova; juntas cobrem suas voltas.
+  const finalByPilot = new Map(final.map((entry) => [entry.pilotId, entry]));
+  const heats: Heat[] = ranges.map(({ firstLap, lastLap }, h) => {
+    const entries: Omit<HeatEntry, 'position'>[] = final.map((entry) => ({
+      pilotId: entry.pilotId,
+      lapTimesMs: entry.lapTimesMs.slice(firstLap - 1, lastLap),
+    }));
     const ranked = [...entries].sort(
-      (a, b) =>
-        b.lapTimesMs.length - a.lapTimesMs.length ||
-        sum(a.lapTimesMs) - sum(b.lapTimesMs),
+      (a, b) => {
+        const aFinal = finalByPilot.get(a.pilotId)!;
+        const bFinal = finalByPilot.get(b.pilotId)!;
+        const aLaps = Math.min(aFinal.lapTimesMs.length, lastLap);
+        const bLaps = Math.min(bFinal.lapTimesMs.length, lastLap);
+        const aTime = sum(aFinal.lapTimesMs.slice(0, lastLap));
+        const bTime = sum(bFinal.lapTimesMs.slice(0, lastLap));
+        return bLaps - aLaps || aTime - bTime;
+      },
     );
     return {
       index: h + 1,
-      durationMs: spec.heatDurationMs,
+      firstLap,
+      lastLap,
       entries: ranked.map((entry, i) => ({ ...entry, position: i + 1 })),
     };
   });

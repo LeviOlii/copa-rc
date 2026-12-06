@@ -161,6 +161,12 @@ describe('aplicativo (interface)', () => {
     expect(lucas).toHaveAttribute('aria-expanded', 'true');
     // o detalhe das voltas aparece (a telemetria da bateria também usa o rótulo "Ritmo médio")
     expect((await screen.findAllByText('Ritmo médio')).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Voltas desta bateria')).toBeInTheDocument();
+    expect(screen.getByText('6/6')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Comparar com o líder e ver telemetria' }));
+    expect(screen.getByText(/Voltas 15–20/)).toBeInTheDocument();
+    expect(screen.getByText('Volta 15')).toBeInTheDocument();
+    expect(screen.getByText('Volta 20')).toBeInTheDocument();
   });
 
   it('etapas futuras não exibem resultados inventados', async () => {

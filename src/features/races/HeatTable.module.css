@@ -4,6 +4,11 @@
   gap: var(--sp-3);
 }
 
+.rangeNote {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;

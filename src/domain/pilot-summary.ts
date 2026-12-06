@@ -36,6 +36,8 @@ export interface LastRaceSummary {
 
 export interface HeatSummary {
   index: number;
+  firstLap: number;
+  lastLap: number;
   position: number;
   fieldSize: number;
   laps: number;
@@ -142,6 +144,8 @@ export function getPilotSeasonSummary(
       ? [
           {
             index: heat.index,
+            firstLap: heat.firstLap,
+            lastLap: heat.lastLap,
             position: entry.position,
             fieldSize: heat.entries.length,
             laps: entry.lapTimesMs.length,

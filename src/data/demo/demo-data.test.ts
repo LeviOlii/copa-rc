@@ -39,23 +39,41 @@ describe('dados de demonstração', () => {
     expect(dnf[0]!.lapTimesMs).toHaveLength(9);
   });
 
-  it('cada bateria classifica por voltas e depois por tempo', () => {
+  it('cada bateria mostra a posição acumulada ao fim do seu trecho', () => {
     for (const results of demo.results) {
       expect(results.heats).toHaveLength(3);
       for (const heat of results.heats) {
         expect(heat.entries).toHaveLength(12);
-        const keys = heat.entries.map((e) => ({
-          laps: e.lapTimesMs.length,
-          time: totalTimeOf(e.lapTimesMs),
-        }));
-        for (let i = 1; i < keys.length; i++) {
-          const prev = keys[i - 1]!;
-          const cur = keys[i]!;
-          expect(prev.laps > cur.laps || (prev.laps === cur.laps && prev.time <= cur.time)).toBe(true);
-        }
-        expect(heat.entries.map((e) => e.position)).toEqual(
+        const expected = [...results.final]
+          .sort((a, b) => {
+            const aLaps = Math.min(a.lapTimesMs.length, heat.lastLap);
+            const bLaps = Math.min(b.lapTimesMs.length, heat.lastLap);
+            const aTime = totalTimeOf(a.lapTimesMs.slice(0, heat.lastLap));
+            const bTime = totalTimeOf(b.lapTimesMs.slice(0, heat.lastLap));
+            return bLaps - aLaps || aTime - bTime;
+          })
+          .map((entry) => entry.pilotId);
+        expect(heat.entries.map((entry) => entry.pilotId)).toEqual(expected);
+        expect(heat.entries.map((entry) => entry.position)).toEqual(
           Array.from({ length: 12 }, (_, i) => i + 1),
         );
+      }
+    }
+  });
+
+  it('as baterias dividem as voltas da prova e recompõem o registro final', () => {
+    for (const results of demo.results) {
+      expect(results.heats.map((heat) => [heat.firstLap, heat.lastLap])).toEqual([
+        [1, 7],
+        [8, 14],
+        [15, 20],
+      ]);
+
+      for (const finalEntry of results.final) {
+        const heatEntries = results.heats.map(
+          (heat) => heat.entries.find((entry) => entry.pilotId === finalEntry.pilotId)!.lapTimesMs,
+        );
+        expect(heatEntries.flat()).toEqual(finalEntry.lapTimesMs);
       }
     }
   });

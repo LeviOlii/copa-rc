@@ -13,7 +13,7 @@ interface HeatTableProps {
   highlightPilotId?: PilotId;
 }
 
-/** Baterias de uma etapa: sessões cronometradas, uma por vez. */
+/** Trechos da prova exibidos bateria por bateria. */
 export function HeatTable({ model, raceId, highlightPilotId }: HeatTableProps) {
   const heats = model.resultsByRace.get(raceId)?.heats ?? [];
   const [selected, setSelected] = useState<string>('1');
@@ -37,7 +37,7 @@ export function HeatTable({ model, raceId, highlightPilotId }: HeatTableProps) {
       <Card flush>
         <table className={styles.table}>
           <caption className="sr-only">
-            Resultado da bateria {heat.index}, ordenado por voltas completadas
+            Posição ao fim da bateria {heat.index}, considerando as voltas concluídas na etapa
           </caption>
           <thead>
             <tr>
@@ -81,6 +81,9 @@ export function HeatTable({ model, raceId, highlightPilotId }: HeatTableProps) {
           </tbody>
         </table>
       </Card>
+      <p className={styles.rangeNote}>
+        Bateria {heat.index}: voltas {heat.firstLap} a {heat.lastLap} da etapa.
+      </p>
     </div>
   );
 }

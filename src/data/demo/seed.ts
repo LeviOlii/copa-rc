@@ -203,7 +203,7 @@ export const races: Race[] = [
  * Ordem de chegada das etapas finalizadas (escrita à mão). Pontos NÃO são
  * armazenados: são sempre calculados pelo domínio.
  */
-const HEAT = { heatCount: 3, heatDurationMs: 180_000 } as const;
+const HEAT = { heatCount: 3 } as const;
 
 export const raceSpecs: RaceGenerationSpec[] = [
   {
@@ -236,6 +236,7 @@ export const raceSpecs: RaceGenerationSpec[] = [
     seed: 20260927,
     baseLapMs: 15_410,
     finalLaps: 20,
+    fastestLapPilotId: 'lucas-ferreira',
     order: [
       'diego-martins', 'rafael-nunes', 'lucas-ferreira', 'helena-duarte',
       'mateus-cavalcante', 'thiago-barros', 'bianca-moreira', 'carla-ribeiro',
