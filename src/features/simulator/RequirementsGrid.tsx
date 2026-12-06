@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { findCombo, statusOf, type Predictor } from '@/domain';
@@ -86,14 +87,20 @@ export function RequirementsGrid({ predictor, target, placings, onChange }: Requ
     <div className={styles.wrap}>
       <div
         className={styles.grid}
-        style={{ gridTemplateColumns: `${races.length === 2 ? '48px ' : ''}repeat(${columns.length}, 1fr)` }}
+        style={{ gridTemplateColumns: `${races.length === 2 ? '64px ' : ''}repeat(${columns.length}, 1fr)` }}
         role="grid"
         aria-label="Seus resultados nas etapas restantes e o estado da posição desejada"
       >
         {races.length === 2 && (
           <div className={styles.corner} role="presentation" aria-hidden="true">
-            <span>Etapa {races[0]!.round} ↓</span>
-            <span>Etapa {races[1]!.round} →</span>
+            <span>
+              Etapa {races[0]!.round}
+              <ArrowDown size={14} />
+            </span>
+            <span>
+              Etapa {races[1]!.round}
+              <ArrowRight size={14} />
+            </span>
           </div>
         )}
         {columns.map((c) => (
