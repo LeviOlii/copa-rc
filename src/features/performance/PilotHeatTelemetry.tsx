@@ -107,7 +107,7 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
         <div className={styles.metrics}>
           <div className={`${styles.metric} ${latestIsFastest ? styles.fastest : ''}`}>
             <span className={styles.metricLabel}>
-              {latestIsFastest ? 'Melhor da bateria' : 'Sua melhor volta'}
+              {latestIsFastest ? 'Seu melhor desempenho na bateria' : 'Sua melhor volta'}
             </span>
             <strong className={`${styles.metricValue} num`}>
               {latestPilotBest === null ? '—' : formatLapTime(latestPilotBest)}
@@ -180,7 +180,7 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
 
           <div className={styles.detailMetrics}>
             <div className={`${styles.detailMetric} ${isFastest ? styles.fastest : ''}`}>
-              <span>{isFastest ? 'Melhor da bateria' : 'Sua melhor volta'}</span>
+              <span>{isFastest ? 'Seu melhor desempenho na bateria' : 'Sua melhor volta'}</span>
               <strong className="num">
                 {pilotBest === null ? '—' : `${formatLapTime(pilotBest)} s`}
               </strong>
