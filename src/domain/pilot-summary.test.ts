@@ -28,6 +28,11 @@ describe('getPilotSeasonSummary — Lucas Ferreira', () => {
 
   it('lista as três baterias da última etapa', () => {
     expect(lucas.lastRaceHeats.map((h) => h.index)).toEqual([1, 2, 3]);
+    expect(lucas.lastRaceHeats.map((h) => [h.firstLap, h.lastLap])).toEqual([
+      [1, 7],
+      [8, 14],
+      [15, 20],
+    ]);
     expect(lucas.lastRaceHeats.every((h) => h.laps > 0 && h.bestLapMs !== null)).toBe(true);
   });
 
@@ -46,7 +51,7 @@ describe('getPilotSeasonSummary — Lucas Ferreira', () => {
     expect(lucas.totalRaces).toBe(5);
   });
 
-  it('a melhor volta e o total de voltas vêm dos mesmos dados das telas de resultado', () => {
+  it('as baterias repartem, mas não duplicam, as voltas totais da prova', () => {
     const finalLaps = demo.results.flatMap((r) =>
       r.final.filter((e) => e.pilotId === 'lucas-ferreira').flatMap((e) => e.lapTimesMs),
     );
@@ -55,9 +60,9 @@ describe('getPilotSeasonSummary — Lucas Ferreira', () => {
         h.entries.filter((e) => e.pilotId === 'lucas-ferreira').flatMap((e) => e.lapTimesMs),
       ),
     );
-    const all = [...finalLaps, ...heatLaps];
-    expect(lucas.totalLaps).toBe(all.length);
-    expect(lucas.bestLap?.timeMs).toBe(Math.min(...all));
+    expect(heatLaps).toEqual(finalLaps);
+    expect(lucas.totalLaps).toBe(finalLaps.length);
+    expect(lucas.bestLap?.timeMs).toBe(Math.min(...finalLaps));
   });
 
   it('identifica o companheiro de equipe', () => {

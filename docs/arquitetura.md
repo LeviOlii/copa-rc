@@ -78,7 +78,7 @@ Repository.load() → validateChampionship() → createChampionshipModel() → u
 ### Premissas e itens deliberadamente indefinidos
 
 1. **Desempate.** O regulamento não o define, então **não foi inventado**. `DEFAULT_TIEBREAK` é vazio: pilotos com a mesma pontuação **dividem a posição** (ex.: "5º=") e a interface explica que o critério é indefinido. Existe um mecanismo opcional (`most-wins`, `finish-countback`, `best-lap`) para quando a organização definir a regra; ele não é usado por padrão e não é regra oficial.
-2. **Baterias.** O enunciado pede "baterias" e "provas" mas não define a relação entre elas. Premissa: baterias são sessões cronometradas dentro da etapa; o **resultado oficial da etapa** (prova final) é dado de entrada, não derivado das baterias.
+2. **Baterias.** Para a demonstração, as três baterias são trechos consecutivos da prova de 20 voltas (7 + 7 + 6). Os tempos registrados em cada bateria são fatias do mesmo registro de voltas da prova; juntas recompõem o resultado final, sem contar voltas extras. Essa relação é uma premissa de modelagem, pois o enunciado não define o formato das baterias.
 3. **Abandono (DNF).** O piloto ocupa a posição final registrada; os pontos seguem a posição.
 4. **Datas.** `referenceDate` ("hoje" da demonstração) é fixa (2026-10-21) para que contagens regressivas sejam reproduzíveis.
 
@@ -88,7 +88,7 @@ O replay **não é inventado**: `buildReplay` usa o instante em que cada piloto 
 
 | Vem dos dados | É ilustrativo (estimado) |
 | --- | --- |
-| Quando cada carro cruza a linha a cada volta; ordem de chegada; tempo final; abandonos | Posição dentro da volta (velocidade constante); ordem de largada (melhor volta nas baterias); diferença em segundos durante a corrida; volta de desaceleração após a bandeira |
+| Quando cada carro cruza a linha a cada volta; ordem de chegada; tempo final; abandonos | Posição dentro da volta (velocidade constante); ordem de largada (aproximada pela ordem final, pois o grid real não está nos dados); diferença em segundos durante a corrida; volta de desaceleração após a bandeira |
 
 - `ReplayPlayer` (sem React) guarda tempo, velocidade e estado. `advance(dt)` não depende do relógio real, então é testável. O avanço por quadro é limitado a 100 ms (sem saltos ao voltar de segundo plano).
 - Os 12 carros são movidos direto no DOM a cada quadro; a lista e o cronômetro atualizam a 4 a 10 Hz (e na hora quando a ordem muda). Custo medido de amostrar e posicionar um quadro: cerca de 0,003 ms.

@@ -20,7 +20,7 @@ export function HeatsCard({ round, heats }: HeatsCardProps) {
       </div>
       <ul className={styles.heats}>
         {heats.map((heat, i) => {
-          // Quanto mais cheia a barra, mais perto do 1º lugar da bateria.
+          // A posição é acumulada ao fim do trecho coberto pela bateria.
           const closeness = (heat.fieldSize - heat.position + 1) / heat.fieldSize;
           return (
             <li key={heat.index} className={styles.heat}>
@@ -49,7 +49,8 @@ export function HeatsCard({ round, heats }: HeatsCardProps) {
         })}
       </ul>
       <p className={styles.note}>
-        A barra mostra o quão perto do 1º lugar da bateria você terminou. O tempo em azul é a sua melhor volta.
+        A barra mostra sua posição acumulada ao fim de cada trecho. As baterias dividem as voltas da etapa; o tempo em
+        azul é sua melhor volta no trecho.
       </p>
     </Card>
   );

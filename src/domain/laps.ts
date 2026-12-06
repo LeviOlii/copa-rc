@@ -18,7 +18,7 @@ export interface BestLapRecord {
   raceId: RaceId;
   round: number;
   session: SessionRef;
-  /** Número da volta dentro da sessão (começa em 1). */
+  /** Número da volta na etapa (começa em 1). */
   lapNumber: number;
   timeMs: number;
 }
@@ -35,29 +35,18 @@ function* allLaps(
     for (const entry of results.final) {
       if (filter?.pilotId && entry.pilotId !== filter.pilotId) continue;
       for (const [i, timeMs] of entry.lapTimesMs.entries()) {
+        const lapNumber = i + 1;
+        const heat = results.heats.find(
+          (candidate) => lapNumber >= candidate.firstLap && lapNumber <= candidate.lastLap,
+        );
         yield {
           pilotId: entry.pilotId,
           raceId: race.id,
           round: race.round,
-          session: { type: 'final' },
-          lapNumber: i + 1,
+          session: heat ? { type: 'heat', index: heat.index } : { type: 'final' },
+          lapNumber,
           timeMs,
         };
-      }
-    }
-    for (const heat of results.heats) {
-      for (const entry of heat.entries) {
-        if (filter?.pilotId && entry.pilotId !== filter.pilotId) continue;
-        for (const [i, timeMs] of entry.lapTimesMs.entries()) {
-          yield {
-            pilotId: entry.pilotId,
-            raceId: race.id,
-            round: race.round,
-            session: { type: 'heat', index: heat.index },
-            lapNumber: i + 1,
-            timeMs,
-          };
-        }
       }
     }
   }
@@ -71,7 +60,7 @@ function fastest(laps: Iterable<BestLapRecord>): BestLapRecord | null {
   return best;
 }
 
-/** Melhor volta do piloto em todo o campeonato (baterias e provas finais). */
+/** Melhor volta do piloto em todo o campeonato. */
 export function pilotBestLap(
   championship: Championship,
   pilotId: PilotId,
@@ -79,7 +68,7 @@ export function pilotBestLap(
   return fastest(allLaps(championship, { pilotId }));
 }
 
-/** Melhor volta de uma etapa (baterias e prova final), entre todos os pilotos. */
+/** Melhor volta de uma etapa, entre todos os pilotos. */
 export function raceFastestLap(
   championship: Championship,
   raceId: RaceId,
@@ -96,7 +85,7 @@ export function pilotRaceBestLap(
   return fastest(allLaps(championship, { pilotId, raceId }));
 }
 
-/** Total de voltas completadas pelo piloto (baterias + provas finais). */
+/** Total de voltas completadas pelo piloto nas etapas, sem contar os trechos novamente. */
 export function pilotTotalLaps(
   championship: Championship,
   pilotId: PilotId,
@@ -105,11 +94,6 @@ export function pilotTotalLaps(
   for (const results of championship.results) {
     for (const entry of results.final) {
       if (entry.pilotId === pilotId) total += entry.lapTimesMs.length;
-    }
-    for (const heat of results.heats) {
-      for (const entry of heat.entries) {
-        if (entry.pilotId === pilotId) total += entry.lapTimesMs.length;
-      }
     }
   }
   return total;

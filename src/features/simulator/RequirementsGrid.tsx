@@ -59,6 +59,10 @@ export function RequirementsGrid({ predictor, target, placings, onChange }: Requ
   };
 
   const isChosen = (combo: number[]) => combo.every((c, i) => c === placings[i]);
+  const chosenResult = findCombo(predictor, [...placings])!;
+  const chosenLabel = placings
+    .map((placing, i) => `Etapa ${races[i]!.round}: ${placingLabel(placing, slots)}`)
+    .join(' · ');
 
   const move = (event: KeyboardEvent, row: number, col: number) => {
     const delta: Record<string, [number, number]> = {
@@ -144,8 +148,9 @@ export function RequirementsGrid({ predictor, target, placings, onChange }: Requ
           </div>
         ))}
       </div>
-      <p className={styles.axisNote}>
-        Cada quadro é uma combinação dos seus resultados; o número é quantos pontos você soma. Toque para ver o cenário.
+      <p className={styles.axisNote} role="status">
+        Selecionado: {chosenLabel} (+{chosenResult.gained} pts). A classificação projetada abaixo usa essa combinação;
+        toque em outro quadro para comparar.
       </p>
     </div>
   );

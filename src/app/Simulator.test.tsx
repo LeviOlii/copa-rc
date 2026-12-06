@@ -84,6 +84,9 @@ describe('Simulador', () => {
 
     fireEvent.click(cell('1º lugar', '1º lugar'));
     expect(cell('1º lugar', '1º lugar')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Selecionado: Etapa 4: 1º · Etapa 5: 1º (+20 pts).',
+    );
     // cenário mais favorável com 31 pontos: Lucas lidera a classificação final projetada
     const list = screen.getByRole('list', { name: 'Classificação final projetada' });
     const first = within(list).getAllByRole('listitem')[0]!;

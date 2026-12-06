@@ -160,13 +160,12 @@ describe('Desempenho', () => {
     expect(screen.getByText(/Posição no campeonato após cada etapa/)).toBeInTheDocument();
   });
 
-  it('a matriz de baterias mostra as posições de Lucas na etapa 3', async () => {
+  it('a matriz mostra a posição acumulada de Lucas ao longo das baterias da etapa 3', async () => {
     open('#/piloto/desempenho');
     await screen.findByRole('heading', { name: 'Baterias e prova final' }, ready);
     const table = screen.getByRole('table', { name: /Posição em cada bateria/ });
     const row = within(table).getByRole('row', { name: /Etapa 3/ });
-    expect(row).toHaveTextContent('4º');
-    expect(row).toHaveTextContent('1º');
-    expect(screen.getByText(/subiu 3 posições ao longo das baterias/)).toBeInTheDocument();
+    expect(within(row).getAllByText('3º')).toHaveLength(4);
+    expect(screen.getByText(/manteve o 3º lugar nas baterias/)).toBeInTheDocument();
   });
 });

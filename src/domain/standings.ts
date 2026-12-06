@@ -72,14 +72,9 @@ function accumulate(
       acc.racePoints[race.id] = pts;
       acc.points += pts;
       acc.finishes[entry.position - 1] = (acc.finishes[entry.position - 1] ?? 0) + 1;
-    }
-    for (const session of [results.final, ...results.heats.map((h) => h.entries)]) {
-      for (const entry of session) {
-        const acc = byPilot.get(entry.pilotId);
-        const lap = bestLapOf(entry.lapTimesMs);
-        if (acc && lap !== null && (acc.bestLapMs === null || lap < acc.bestLapMs)) {
-          acc.bestLapMs = lap;
-        }
+      const lap = bestLapOf(entry.lapTimesMs);
+      if (lap !== null && (acc.bestLapMs === null || lap < acc.bestLapMs)) {
+        acc.bestLapMs = lap;
       }
     }
   }

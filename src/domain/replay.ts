@@ -1,4 +1,4 @@
-import { bestLapOf, type GapToLeader } from './laps';
+import { type GapToLeader } from './laps';
 import { resultsOf } from './standings';
 import type { Championship, FinishStatus, PilotId, RaceId } from './types';
 
@@ -70,27 +70,11 @@ export function gridOffset(gridIndex: number): number {
   return (Math.floor(gridIndex / 2) + 1) * GRID_STEP;
 }
 
-/**
- * Ordem de largada ILUSTRATIVA: melhor volta nas baterias da etapa; sem baterias,
- * a ordem de chegada. Não é uma regra do campeonato.
- */
+/** Ordem de largada ilustrativa baseada na ordem final, pois o grid real não está nos dados. */
 export function gridOrder(championship: Championship, raceId: RaceId): PilotId[] {
   const results = resultsOf(championship, raceId);
   if (!results) return [];
-  const finalPosition = new Map(results.final.map((e) => [e.pilotId, e.position]));
-  const bestInHeats = new Map<PilotId, number>();
-  for (const heat of results.heats) {
-    for (const entry of heat.entries) {
-      const lap = bestLapOf(entry.lapTimesMs);
-      if (lap === null) continue;
-      bestInHeats.set(entry.pilotId, Math.min(bestInHeats.get(entry.pilotId) ?? Infinity, lap));
-    }
-  }
-  return [...finalPosition.keys()].sort(
-    (a, b) =>
-      (bestInHeats.get(a) ?? Infinity) - (bestInHeats.get(b) ?? Infinity) ||
-      (finalPosition.get(a) ?? 0) - (finalPosition.get(b) ?? 0),
-  );
+  return [...results.final].sort((a, b) => a.position - b.position).map((entry) => entry.pilotId);
 }
 
 /** Monta o modelo de replay de uma etapa finalizada; null se não houver resultado. */

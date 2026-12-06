@@ -23,6 +23,13 @@ describe('buildReplay', () => {
     const grid = gridOrder(demo, 'etapa-3');
     expect(grid).toHaveLength(12);
     expect(new Set(grid).size).toBe(12);
+    expect(grid).toEqual(
+      demo.results
+        .find((result) => result.raceId === 'etapa-3')!
+        .final.slice()
+        .sort((a, b) => a.position - b.position)
+        .map((entry) => entry.pilotId),
+    );
     const model = buildReplay(demo, 'etapa-3')!;
     expect(new Set(model.cars.map((c) => c.gridIndex)).size).toBe(12);
   });

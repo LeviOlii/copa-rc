@@ -53,6 +53,7 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
 
   const latest = records.at(-1)!;
   const active = records.find((record) => record.heat.index === selectedHeat) ?? latest;
+  const activeLapCount = active.heat.lastLap - active.heat.firstLap + 1;
   const pilotName = model.pilotsById.get(pilotId)?.name ?? 'Você';
   const latestPilotBest = bestLapOf(latest.entry.lapTimesMs);
   const latestFieldFastest = Math.min(
@@ -113,8 +114,10 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
             </strong>
           </div>
           <div className={styles.metric}>
-            <span className={styles.metricLabel}>Voltas concluídas</span>
-            <strong className={`${styles.metricValue} num`}>{latest.entry.lapTimesMs.length}</strong>
+            <span className={styles.metricLabel}>Voltas desta bateria</span>
+            <strong className={`${styles.metricValue} num`}>
+              {latest.entry.lapTimesMs.length}/{latest.heat.lastLap - latest.heat.firstLap + 1}
+            </strong>
           </div>
           <div className={`${styles.metric} ${styles.pace}`}>
             <span className={styles.metricLabel}>Ritmo médio</span>
@@ -150,7 +153,9 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
       >
         <div className={styles.sheetBody}>
           <div className={styles.sessionHeading}>
-            <p>{active.race.name} · Etapa {active.race.round}</p>
+            <p>
+              {active.race.name} · Etapa {active.race.round} · Voltas {active.heat.firstLap}–{active.heat.lastLap}
+            </p>
             <h3>Bateria {active.heat.index}</h3>
           </div>
 
@@ -187,8 +192,10 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
               </strong>
             </div>
             <div className={styles.detailMetric}>
-              <span>Voltas concluídas</span>
-              <strong className="num">{active.entry.lapTimesMs.length}</strong>
+              <span>Voltas desta bateria</span>
+              <strong className="num">
+                {active.entry.lapTimesMs.length}/{activeLapCount}
+              </strong>
             </div>
           </div>
 
@@ -236,7 +243,7 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
           <section aria-labelledby="lap-history-title">
             <div className={styles.sectionTitle}>
               <Timer size={17} aria-hidden="true" />
-              <h4 id="lap-history-title">Voltas da bateria</h4>
+              <h4 id="lap-history-title">Voltas da etapa nesta bateria</h4>
             </div>
             {active.entry.lapTimesMs.length > 0 ? (
               <ol className={styles.laps}>
@@ -245,7 +252,7 @@ export function PilotHeatTelemetry({ model, pilotId, raceId }: PilotHeatTelemetr
                     key={`${active.race.id}-${active.heat.index}-${index}`}
                     className={lap === fieldFastest ? styles.fastestLap : ''}
                   >
-                    <span>Volta {index + 1}</span>
+                    <span>Volta {active.heat.firstLap + index}</span>
                     <strong className="num">{formatLapTime(lap)} s</strong>
                     {lap === fieldFastest && <span className={styles.bestTag}>Melhor</span>}
                   </li>
